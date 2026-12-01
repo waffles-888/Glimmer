@@ -5,7 +5,7 @@ const settings = {
     starCount: 800,
     starSize: 2,
     starColor: "#fafbfb",
-    starOpacity: 0.5,
+    twinkleSpeed: 0.05,
     backgroundColor: "#0B0C10"
 }
 
@@ -35,7 +35,7 @@ for (let i = 0; i < settings.starCount; i++) {
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const star of stars) {
-    star.opacity += (Math.random() - settings.starOpacity) * 0.05;
+    star.opacity += (Math.random() - 0.5) * settings.twinkleSpeed;
     if (star.opacity < 0) star.opacity = 0;
     if (star.opacity > 1) star.opacity = 1;
     ctx.globalAlpha = star.opacity;
