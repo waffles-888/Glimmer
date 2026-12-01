@@ -1,13 +1,29 @@
-const canvas = document.getElementById('starfield');
+const canvas = document.getElementById('stars');
 const ctx = canvas.getContext('2d');
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
 let stars = [];
-for (let i = 0; i < 800; i++) {
-    stars.push({X: Math.random() * canvas.width, Y: Math.random() * canvas.height, opacity: Math.random()});
+
+// canvas resize
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    createStars();
+    ctx.fillStyle = '#fafbfb';
 }
 
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+// create starts
+function createStars() {
+    stars = [];
+for (let i = 0; i < 800; i++) {
+    stars.push({X: Math.random() * canvas.width, Y: Math.random() * canvas.height, opacity: Math.random()});
+    }
+}
+createStars();
+
+// draw stars
+ctx.fillStyle = '#fafbfb';
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const star of stars) {
@@ -17,7 +33,6 @@ function draw() {
     ctx.globalAlpha = star.opacity;
     ctx.beginPath(); ctx.arc(star.X, star.Y, 2, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = '#fafbfb';
     requestAnimationFrame(draw);
 }
 draw();
