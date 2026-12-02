@@ -14,8 +14,12 @@ document.getElementById("stars").style.backgroundColor = settings.backgroundColo
 
 // canvas resize
 function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * ratio;
+    canvas.height = window.innerHeight * ratio;
+    canvas.style.width = `${window.innerWidth}px`;
+    canvas.style.height = `${window.innerHeight}px`;
+    ctx.scale(ratio, ratio);
     createStars();
 }
 
@@ -26,17 +30,17 @@ window.addEventListener("resize", resizeCanvas);
 function createStars() {
     stars = [];
 for (let i = 0; i < settings.starCount; i++) {
-    stars.push({X: Math.random() * canvas.width, Y: Math.random() * canvas.height, opacity: Math.random()});
+    stars.push({X: Math.random() * window.innerWidth, Y: Math.random() * window.innerHeight, opacity: Math.random()});
     }
 }
 
 // draw stars
 function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     ctx.fillStyle = settings.starColor;
     for (const star of stars) {
     star.opacity += (Math.random() - 0.5) * settings.twinkleSpeed;
-    if (star.opacity < 0) star.opacity = 0;
+    if (star.opacity < 0) star.opacity = 0; 
     if (star.opacity > 1) star.opacity = 1;
     ctx.globalAlpha = star.opacity;
     ctx.beginPath(); ctx.arc(star.X, star.Y, settings.starSize, 0, Math.PI * 2); ctx.fill();
@@ -50,7 +54,7 @@ draw();
 // star count
 const starCountInput = document.getElementById("starCount");
 starCountInput.addEventListener("input", () => {
-    settings.starCount = starCountInput.value;
+    settings.starCount = Number(starCountInput.value);
     createStars();
 });
 
@@ -78,3 +82,19 @@ backgroundColorInput.addEventListener("input", () => {
     settings.backgroundColor = backgroundColorInput.value;
     document.getElementById("stars").style.backgroundColor = settings.backgroundColor;
 });
+
+// hide/show settings
+const settingsPanel = document.querySelector(".settings");
+
+function toggleSettings() {
+    settingsPanel.classList.toggle("hidden");
+}
+
+
+window.addEventListener("keydown", (event) => {
+    if (event.key === "h" ||  event.key === "H") {
+        toggleSettings();
+    }
+})
+
+// reset settings
