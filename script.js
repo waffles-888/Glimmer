@@ -10,8 +10,6 @@ const defaultSettings = {
 }
 const settings = { ...defaultSettings };
 
-// change background color
-document.getElementById("stars").style.backgroundColor = settings.backgroundColor;
 
 // canvas resize
 function resizeCanvas() {
@@ -37,7 +35,9 @@ for (let i = 0; i < settings.starCount; i++) {
 
 // draw stars
 function draw() {
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = settings.backgroundColor;
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
     ctx.fillStyle = settings.starColor;
     for (const star of stars) {
     star.opacity += (Math.random() - 0.5) * settings.twinkleSpeed;
@@ -50,13 +50,21 @@ function draw() {
 }
 draw();
 
-
 // settings menu
 // star count
 const starCountInput = document.getElementById("starCount");
 starCountInput.addEventListener("input", () => {
-    settings.starCount = Number(starCountInput.value);
+    let count = Number(starCountInput.value);
+    if (count > 100000) { 
+        count = 100000;
+        starCountInput.value = count;
+    }
+    if (count < 1 ) count = 1;
+    settings.starCount = count;
     createStars();
+});
+starCountInput.addEventListener("change", () => {
+    starCountInput.value = settings.starCount;
 });
 
 //star color
@@ -81,7 +89,6 @@ twinkleSpeedInput.addEventListener("input", () => {
 const backgroundColorInput = document.getElementById("backgroundColor");
 backgroundColorInput.addEventListener("input", () => {
     settings.backgroundColor = backgroundColorInput.value;
-    document.getElementById("stars").style.backgroundColor = settings.backgroundColor;
 });
 
 // hide/show settings
@@ -99,8 +106,11 @@ window.addEventListener("keydown", (event) => {
     } else if (event.key === "r" || event.key === "R" ) {
         resetSettings();
         event.preventDefault();
+    } else if (event.key === "d" || event.key === "D") {
+        downloadImage();
+        event.preventDefault();
     }
-})
+});
 
 // reset settings
 function resetSettings() {
@@ -111,6 +121,14 @@ function resetSettings() {
     starSizeInput.value = settings.starSize;
     twinkleSpeedInput.value = settings.twinkleSpeed;
     backgroundColorInput.value = settings.backgroundColor;
-    document.getElementById("stars").style.backgroundColor = settings.backgroundColor;
     createStars();
+}
+
+// download image
+function downloadImage() {
+    const image = canvas.toDataURL("image/png");
+    const link = document.createElement("a");
+    link.href = image;
+    link.download = "background.png";
+    link.click();
 }
