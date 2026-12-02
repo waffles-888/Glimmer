@@ -1,13 +1,14 @@
 const canvas = document.getElementById('stars');
 const ctx = canvas.getContext('2d');
 let stars = [];
-const settings = {
+const defaultSettings = {
     starCount: 800,
     starSize: 2,
     starColor: "#fafbfb",
     twinkleSpeed: 0.05,
     backgroundColor: "#0B0C10"
 }
+const settings = { ...defaultSettings };
 
 // change background color
 document.getElementById("stars").style.backgroundColor = settings.backgroundColor;
@@ -93,8 +94,23 @@ function toggleSettings() {
 
 window.addEventListener("keydown", (event) => {
     if (event.key === "h" ||  event.key === "H") {
+        event.preventDefault();
         toggleSettings();
+    } else if (event.key === "r" || event.key === "R" ) {
+        resetSettings();
+        event.preventDefault();
     }
 })
 
 // reset settings
+function resetSettings() {
+    Object.assign(settings, defaultSettings);
+
+    starCountInput.value = settings.starCount;
+    starColorInput.value = settings.starColor;
+    starSizeInput.value = settings.starSize;
+    twinkleSpeedInput.value = settings.twinkleSpeed;
+    backgroundColorInput.value = settings.backgroundColor;
+    document.getElementById("stars").style.backgroundColor = settings.backgroundColor;
+    createStars();
+}
