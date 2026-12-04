@@ -10,6 +10,19 @@ const defaultSettings = {
 }
 const settings = { ...defaultSettings };
 
+// load save settings
+const saved = localStorage.getItem("glimmerSettings");
+if (saved) {
+    Object.assign(settings, JSON.parse(saved));
+}
+
+function updateInputs() {
+    starCountInput.value = settings.starCount;
+    starColorInput.value = settings.starColor;
+    starSizeInput.value = settings.starSize;
+    twinkleSpeedInput.value = settings.twinkleSpeed;
+    backgroundColorInput.value = settings.backgroundColor;
+}
 
 // canvas resize
 function resizeCanvas() {
@@ -62,6 +75,7 @@ starCountInput.addEventListener("input", () => {
     if (count < 1 ) count = 1;
     settings.starCount = count;
     createStars();
+    saveSettings();
 });
 starCountInput.addEventListener("change", () => {
     starCountInput.value = settings.starCount;
@@ -71,26 +85,31 @@ starCountInput.addEventListener("change", () => {
 const starColorInput = document.getElementById("starColor");
 starColorInput.addEventListener("input", () => {
     settings.starColor = starColorInput.value;
+    saveSettings();
 });
 
 // star size
 const starSizeInput = document.getElementById("starSize");
 starSizeInput.addEventListener("input", () => {
     settings.starSize = Number(starSizeInput.value);
+    saveSettings();
 });
 
 // twinkle speed
 const twinkleSpeedInput = document.getElementById("twinkleSpeed");
 twinkleSpeedInput.addEventListener("input", () => {
     settings.twinkleSpeed = Number(twinkleSpeedInput.value);
+    saveSettings();
 });
 
 // background color
 const backgroundColorInput = document.getElementById("backgroundColor");
 backgroundColorInput.addEventListener("input", () => {
     settings.backgroundColor = backgroundColorInput.value;
+    saveSettings();
 });
 
+updateInputs();
 // hide/show settings
 const settingsPanel = document.querySelector(".settings");
 
@@ -115,13 +134,15 @@ window.addEventListener("keydown", (event) => {
 // reset settings
 function resetSettings() {
     Object.assign(settings, defaultSettings);
-
-    starCountInput.value = settings.starCount;
-    starColorInput.value = settings.starColor;
-    starSizeInput.value = settings.starSize;
-    twinkleSpeedInput.value = settings.twinkleSpeed;
-    backgroundColorInput.value = settings.backgroundColor;
+    updateInputs();
     createStars();
+    saveSettings();
+}
+
+// save settings
+function saveSettings() {
+    const text = JSON.stringify(settings);
+    localStorage.setItem("glimmerSettings", text);
 }
 
 // download image
